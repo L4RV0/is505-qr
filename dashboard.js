@@ -1,4 +1,5 @@
 import { loadWorkspace, saveWorkspace } from './store.js'
+import { registrarIngreso } from './acceso.js'
 
 const get = id => document.getElementById(id)
 const paths = {
@@ -287,16 +288,13 @@ function validate(initial = '') {
     el('p', 'context', event().name), field('Código de entrada', 'code', 'text', initial)
   ], async values => {
     const draft = structuredClone(data)
-    const t = draft.tickets.find(item => item.code.toUpperCase() === values.code.toUpperCase())
-    if (!t || t.eventId !== current) {
-      get('error').textContent = 'El código no corresponde a este evento.'
+    const result = registrarIngreso(draft.tickets, values.code, current)
+    if (!result.ok) {
+      get('error').textContent = result.error
       return
     }
-    if (t.checkedIn) {
-      get('error').textContent = 'Esta entrada ya se utilizó. Se rechazó el segundo ingreso.'
-      return
-    }
-    t.checkedIn = true
+    draft.tickets = result.tickets
+    const t = result.ticket
     await commit(draft)
     popup('Ingreso registrado', el('h4','',t.name), el('p', 'context', event().name + ' · ' + t.code),
       action('Validar otra entrada', '', () => validate(), 'scan'))
