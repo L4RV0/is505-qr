@@ -6,7 +6,7 @@ export function registrarIngreso(tickets, code, eventId) {
   if (!ticket || ticket.eventId !== eventId)
     return {ok: false, error: 'El código no corresponde a este evento.'}
   if (ticket.checkedIn)
-    return {ok: false, error: 'Esta entrada ya se utilizó. Se rechazó el segundo ingreso.'}
+    return {ok: false, error: '⛔ Esta entrada ya se utilizó. Se rechazó el segundo ingreso.'}
   const actualizado = {...ticket, checkedIn: true}
   return {ok: true, ticket: actualizado, tickets: tickets.map(t => t === ticket ? actualizado : t)}
 }
